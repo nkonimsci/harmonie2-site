@@ -832,6 +832,7 @@ section.pad{padding:88px 0}
 .lotlbl{background:transparent;border:none;box-shadow:none;color:#fff;font-weight:700;font-size:11px;line-height:1.25;text-align:center;text-shadow:0 0 4px #000}
 .lotlbl .ln,.lotlbl .ls{display:block}
 .lotlbl .ls{font-size:9.5px;font-weight:600;opacity:.92;white-space:nowrap}
+.lbl-off .lotlbl{display:none}
 .sup-off .lotlbl .ls{display:none}
 .z-hi .lotlbl{font-size:16px}
 .z-hi .lotlbl .ls{font-size:12.5px}
@@ -1133,7 +1134,7 @@ saleLayer = L.geoJSON(SALE,{
   }
 }).addTo(map);
 var SITE = saleLayer.getBounds().getCenter();
-var syncSup=function(){var z=map.getZoom(),c=map.getContainer().classList;c.toggle('sup-off',z<17);c.toggle('z-hi',z>=19.5);};
+var syncSup=function(){var z=map.getZoom(),c=map.getContainer().classList;c.toggle('lbl-off',z<18);c.toggle('sup-off',z<19);c.toggle('z-hi',z>=19.5);};
 map.on('zoomend',syncSup);syncSup();
 // Vue PAR DÉFAUT : régionale (fond OSM + point rouge, Assouindé visible).
 // Zoomer au-delà de SEUIL_PLAN bascule sur satellite + plan de morcellement.
