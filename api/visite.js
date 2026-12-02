@@ -3,19 +3,27 @@ export const config = { runtime: 'edge' };
 // Enregistre une visite dans Supabase en ajoutant, côté serveur, le pays /
 // la ville / la position approximative fournis par le réseau Vercel.
 // AUCUNE adresse IP n'est stockée ; aucune donnée personnelle ; aucun tiers.
+// Les robots (moteurs, aperçus de liens, scripts, hébergeurs) ne sont pas comptés.
 
 const SUPABASE_URL = 'https://jlawnhtkwkqpbhxtwedl.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_lOtRr5mZZgJVa3nmA1CrBA_9TtH0zYg';
+
+const BOT_UA = /bot|crawl|spider|slurp|preview|facebookexternalhit|whatsapp|telegram|curl|wget|python|node-fetch|axios|go-http|headless|lighthouse|pingdom|uptime|monitor|vercel-screenshot|httpclient|java\//i;
 
 export default async function handler(req) {
   if (req.method !== 'POST') {
     return new Response('Method Not Allowed', { status: 405 });
   }
 
+  const h = req.headers;
+  const ua = h.get('user-agent') || '';
+  if (!ua || BOT_UA.test(ua)) {
+    return new Response(null, { status: 204 });
+  }
+
   let body = {};
   try { body = await req.json(); } catch (e) {}
 
-  const h = req.headers;
   const ville = h.get('x-vercel-ip-city');
   const lat = h.get('x-vercel-ip-latitude');
   const lon = h.get('x-vercel-ip-longitude');
