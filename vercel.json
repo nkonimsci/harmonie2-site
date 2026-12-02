@@ -1,20 +1,39 @@
 {
   "cleanUrls": true,
   "crons": [
-    { "path": "/api/keepalive", "schedule": "0 7 * * 1,4" }
+    {
+      "path": "/api/keepalive",
+      "schedule": "0 7 * * 1,4"
+    }
   ],
   "redirects": [
     {
       "source": "/",
-      "has": [{ "type": "host", "value": "lotisharmonie2-assiniemafia.vercel.app" }],
+      "has": [
+        {
+          "type": "host",
+          "value": "lotisharmonie2-assiniemafia.vercel.app"
+        }
+      ],
       "destination": "https://nkonimsci.net/",
       "permanent": true
     },
     {
       "source": "/((?!api/).*)",
-      "has": [{ "type": "host", "value": "lotisharmonie2-assiniemafia.vercel.app" }],
+      "has": [
+        {
+          "type": "host",
+          "value": "lotisharmonie2-assiniemafia.vercel.app"
+        }
+      ],
       "destination": "https://nkonimsci.net/$1",
       "permanent": true
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/ilot:num(\\d+)",
+      "destination": "/"
     }
   ]
 }

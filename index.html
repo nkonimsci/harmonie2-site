@@ -806,6 +806,8 @@ section.pad{padding:88px 0}
 .lotlbl .ln,.lotlbl .ls{display:block}
 .lotlbl .ls{font-size:9.5px;font-weight:600;opacity:.92;white-space:nowrap}
 .sup-off .lotlbl .ls{display:none}
+.z-hi .lotlbl{font-size:16px}
+.z-hi .lotlbl .ls{font-size:12.5px}
 .sitelbl{background:rgba(20,17,13,.88);border:none;box-shadow:0 2px 8px rgba(0,0,0,.4);color:#fff;font-weight:800;font-size:12px;padding:3px 9px;border-radius:20px}
 .sitelbl::before{border-top-color:rgba(20,17,13,.88)}
 /* Bouton sélecteur de fonds : icône « calques » sur pastille sombre */
@@ -1070,7 +1072,7 @@ try{
 map = L.map('map', {scrollWheelZoom:false, maxBoundsViscosity:0.5, bounceAtZoomLimits:true});
 // Fond satellite Esri désactivé (imagerie obsolète, ne reflète plus l'état actuel du site).
 // var fondEsri = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,maxNativeZoom:17,attribution:'Esri World Imagery'});
-var fondOsm = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap'}).addTo(map);
+var fondOsm = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:21,maxNativeZoom:19,attribution:'&copy; OpenStreetMap'}).addTo(map);
 // L.control.layers({'OSM standard':fondOsm,'Satellite (Esri)':fondEsri},null,{position:'topright'}).addTo(map);
 // Bascule automatique du fond : OSM en vue régionale, satellite dès le zoom
 // de détail (SEUIL_PLAN). Respecte un choix manuel de l'internaute.
@@ -1094,7 +1096,7 @@ saleLayer = L.geoJSON(SALE,{
   }
 }).addTo(map);
 var SITE = saleLayer.getBounds().getCenter();
-var syncSup=function(){map.getContainer().classList.toggle('sup-off',map.getZoom()<17);};
+var syncSup=function(){var z=map.getZoom(),c=map.getContainer().classList;c.toggle('sup-off',z<17);c.toggle('z-hi',z>=19.5);};
 map.on('zoomend',syncSup);syncSup();
 // Vue PAR DÉFAUT : régionale (fond OSM + point rouge, Assouindé visible).
 // Zoomer au-delà de SEUIL_PLAN bascule sur satellite + plan de morcellement.
@@ -1182,6 +1184,31 @@ if(map){
   var syncIlots=function(){if(map.getZoom()>=17){if(!map.hasLayer(ilotLayer))ilotLayer.addTo(map);}else{if(map.hasLayer(ilotLayer))map.removeLayer(ilotLayer);}};
   map.on('zoomend',syncIlots);syncIlots();
 }
+// Lien direct vers un îlot : /ilot12 (ou ?ilot=12) atterrit sur la carte, centrée et zoomée sur les lots à vendre de cet îlot.
+(function(){
+  if(!map||!saleLayer)return;
+  var mt=location.pathname.match(/^\/ilot-?(\d+)\/?$/i), qs=new URLSearchParams(location.search).get('ilot');
+  var n=mt?mt[1]:(qs&&/^\d+$/.test(qs)?qs:null);
+  if(!n)return;
+  var b=null;
+  saleLayer.eachLayer(function(l){
+    if(String(l.feature.properties.ilot)!==n)return;
+    var lb=l.getBounds();
+    b=b?b.extend(lb):L.latLngBounds(lb.getSouthWest(),lb.getNorthEast());
+  });
+  if(!b)return;
+  try{history.scrollRestoration='manual';}catch(_e){}
+  var go=function(){
+    map.invalidateSize();
+    map.options.zoomSnap=0.1;
+    map.fitBounds(b,{padding:[20,20],maxZoom:21,animate:false});
+    map.options.zoomSnap=1;
+    var sec=document.getElementById('carte');
+    if(sec)window.scrollTo({top:sec.getBoundingClientRect().top+window.pageYOffset-16,behavior:'instant'});
+  };
+  go();
+  window.addEventListener('load',function(){setTimeout(go,200);});
+})();
 const grid = document.getElementById('lotgrid');
 SALE.features
   .slice()
